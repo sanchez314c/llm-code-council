@@ -1,0 +1,52 @@
+# llm-code-council config
+
+# Target repo under review. Must be a git repo with a runnable test command.
+target_repo: /absolute/path/to/repo/under/review
+
+# Shell commands run in target_repo. Exit 0 = pass.
+test_cmd: "npm test"
+lint_cmd: "npm run lint"
+typecheck_cmd: "npm run typecheck"
+
+# claude-x binary and default model. Model can be overridden per-agent below.
+claude_x_bin: /home/user/bin/claude-x
+default_model: glm-5.1
+
+# Agents. Each agent = a persona prompt file + optional model override.
+# All agents run in parallel each round.
+agents:
+  - name: architect
+    persona: personas/architect.md
+  - name: pragmatist
+    persona: personas/pragmatist.md
+  - name: skeptic
+    persona: personas/skeptic.md
+  - name: tester
+    persona: personas/tester.md
+  - name: perf
+    persona: personas/perf.md
+
+# Loop parameters
+consensus:
+  # Number of agents that must agree before a critique's diff lands.
+  # With 5 agents, 3 = majority, 4 = strong, 5 = unanimous.
+  k_approve: 3
+
+loop:
+  # Max critique/debate rounds per file before giving up and escalating.
+  max_rounds_per_unit: 5
+  # Max consecutive silent rounds (all agents emit empty critique array)
+  # before we declare convergence and move on.
+  convergence_silent_rounds: 1
+
+# Per-subprocess timeout in seconds. claude-x cold-boots + does tool use,
+# so give it room. Tune based on target file size.
+agent_timeout_sec: 300
+
+# Severity levels accepted into consensus. 'style' is rejected unless paired
+# with correctness/perf justification — linter owns style.
+accepted_severities: [bug, perf, arch, correctness]
+
+# Output directory for run artifacts (transcripts, vote tallies, diffs).
+# Timestamped subdir created per run.
+runs_dir: runs
