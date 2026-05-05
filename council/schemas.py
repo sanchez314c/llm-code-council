@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
-from typing import Literal, Optional
+from typing import Literal
 
 Severity = Literal["bug", "perf", "arch", "correctness", "style"]
 Stance = Literal["agree", "disagree", "counter"]
@@ -38,5 +38,5 @@ class Vote:
     agent: str
     critique_id: str
     stance: Stance
-    counter_diff: Optional[Diff] = None
+    counter_diff: Diff | None = None
     reasoning: str = ""

@@ -39,6 +39,16 @@ def test_apply_diff_missing_file(tmp_repo):
     assert apply_diff(tmp_repo, d) is False
 
 
+def test_apply_diff_path_traversal(tmp_repo):
+    d = Diff(file="../../../etc/passwd", search="root", replace="hacked")
+    assert apply_diff(tmp_repo, d) is False
+
+
+def test_apply_diff_empty_search(tmp_repo):
+    d = Diff(file="hello.py", search="", replace="injected")
+    assert apply_diff(tmp_repo, d) is False
+
+
 def test_apply_diffs_mixed(tmp_repo):
     good = Diff(file="hello.py", search="'world'", replace="'cosmos'")
     bad = Diff(file="hello.py", search="NOPE", replace="X")

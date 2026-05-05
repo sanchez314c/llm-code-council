@@ -48,7 +48,7 @@ class Agent:
         except asyncio.TimeoutError:
             proc.kill()
             await proc.wait()
-            raise RuntimeError(f"agent {self.cfg.name} timed out after {self.cfg.timeout_sec}s")
+            raise RuntimeError(f"agent {self.cfg.name} timed out after {self.cfg.timeout_sec}s") from None
 
         if proc.returncode != 0:
             raise RuntimeError(

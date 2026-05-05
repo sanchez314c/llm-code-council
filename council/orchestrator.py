@@ -25,8 +25,11 @@ from .schemas import Critique, Diff, Vote
 from .validate import run_validation
 
 
-def load_config(path: Path) -> dict:
-    return yaml.safe_load(path.read_text())
+def load_config(path: Path) -> dict[str, Any]:
+    result = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(result, dict):
+        raise ValueError(f"config must be a YAML mapping, got {type(result).__name__}")
+    return result
 
 
 def build_agents(cfg: dict, root: Path) -> list[Agent]:
@@ -92,7 +95,7 @@ async def critique_round(
         return_exceptions=True,
     )
     critiques: list[Critique] = []
-    for agent, res in zip(agents, results):
+    for agent, res in zip(agents, results, strict=True):
         if isinstance(res, Exception):
             print(f"  [{agent.cfg.name}] errored: {res}", file=sys.stderr)
             continue
@@ -115,7 +118,7 @@ async def debate_round(
         return_exceptions=True,
     )
     votes: list[Vote] = []
-    for agent, res in zip(agents, results):
+    for agent, res in zip(agents, results, strict=True):
         if isinstance(res, Exception):
             print(f"  [{agent.cfg.name}] debate errored: {res}", file=sys.stderr)
             continue
@@ -204,9 +207,9 @@ def main() -> None:
     agents = build_agents(cfg, here)
 
     prompts = {
-        "critique": (here / "prompts" / "critique.md").read_text(),
-        "debate": (here / "prompts" / "debate.md").read_text(),
-        "synthesis": (here / "prompts" / "synthesis.md").read_text(),
+        "critique": (here / "prompts" / "critique.md").read_text(encoding="utf-8"),
+        "debate": (here / "prompts" / "debate.md").read_text(encoding="utf-8"),
+        "synthesis": (here / "prompts" / "synthesis.md").read_text(encoding="utf-8"),
     }
 
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")

@@ -6,8 +6,8 @@ so agents can review pieces of a huge file.
 from __future__ import annotations
 
 import subprocess
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator
 
 SKIP_DIRS = {
     "node_modules", "__pycache__", ".git", "venv", ".venv",
@@ -29,10 +29,11 @@ def iter_units(repo: Path) -> Iterator[Path]:
     )
     if r.returncode == 0:
         for line in r.stdout.splitlines():
-            p = repo / line.strip()
+            rel = Path(line.strip())
+            p = repo / rel
             if not p.is_file():
                 continue
-            if p.suffix in CODE_EXTS and not any(d in p.parts for d in SKIP_DIRS):
+            if p.suffix in CODE_EXTS and not any(d in rel.parts for d in SKIP_DIRS):
                 yield p
         return
 
@@ -40,7 +41,8 @@ def iter_units(repo: Path) -> Iterator[Path]:
     for p in sorted(repo.rglob("*")):
         if not p.is_file():
             continue
-        if any(d in p.parts for d in SKIP_DIRS):
+        rel = p.relative_to(repo)
+        if any(d in rel.parts for d in SKIP_DIRS):
             continue
         if p.suffix in CODE_EXTS:
             yield p

@@ -7,22 +7,23 @@ from __future__ import annotations
 
 import subprocess
 from pathlib import Path
-from typing import Optional
 
 from .schemas import Diff
 
 
 def apply_diff(repo: Path, diff: Diff) -> bool:
-    target = repo / diff.file
+    if not diff.search:
+        return False
+    target = (repo / diff.file).resolve()
+    if not target.is_relative_to(repo.resolve()):
+        return False
     if not target.exists():
         return False
-    content = target.read_text()
+    content = target.read_text(encoding="utf-8")
     if diff.search not in content:
         return False
-    # Replace first occurrence only — avoids accidental mass rewrites when
-    # search is a short string that appears in many places.
     new = content.replace(diff.search, diff.replace, 1)
-    target.write_text(new)
+    target.write_text(new, encoding="utf-8")
     return True
 
 
@@ -45,7 +46,7 @@ def git_head(repo: Path) -> str:
     return r.stdout.strip()
 
 
-def git_commit(repo: Path, message: str) -> Optional[str]:
+def git_commit(repo: Path, message: str) -> str | None:
     """Stage tracked changes, commit. Return sha or None if nothing to commit."""
     subprocess.run(["git", "-C", str(repo), "add", "-u"], check=False, capture_output=True)
     r = subprocess.run(
