@@ -1,3 +1,6 @@
+> **IN PROGRESS. USE AT YOUR OWN RISK.**
+> This project is unfinished and changes without notice.
+
 # llm-code-council
 
 Multi-agent collaborative code review and rewrite. N LLM agents (each with a different persona) independently critique the same code, vote on proposed diffs, and apply winning consensus as git commits. Tests gate every change.

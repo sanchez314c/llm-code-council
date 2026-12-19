@@ -16,3 +16,7 @@ build/
 *.backup.*
 archive/
 PIPELINE_LOG.md
+.env
+.env.*
+!.env.example
+node_modules/
